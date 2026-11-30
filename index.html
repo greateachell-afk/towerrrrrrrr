@@ -201,6 +201,17 @@ body[data-bg="6"] .scene,body[data-bg="6"] .stage,.bgsw[data-b="6"]{background:r
 .spk{position:absolute;left:50%;top:50%;width:8px;height:8px;z-index:17;pointer-events:none;animation:pt .6s ease-out forwards}
 .ghost{position:absolute;inset:0;pointer-events:none;opacity:.5;filter:blur(1px) drop-shadow(0 0 6px var(--gc))}
 #mute{min-width:44px}
+
+/* 하단 버튼: 제목 / 설명 두 줄 정렬 */
+.btns>button{height:auto!important;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;padding:6px 10px}
+.btns>button>span{display:block;font-size:14px!important;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 대기화면 캐릭터 움직임 */
+.scene .unit{animation:idleSway 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.scene .sprite{animation:idleBreath 2.4s ease-in-out infinite!important;transform-origin:50% 100%}
+@keyframes idleBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(1.015,.985)}}
+@keyframes idleSway{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.2deg)}75%{transform:rotate(1.2deg)}}
+.scene .aur{animation:idleGlow 2.4s ease-in-out infinite}
+@keyframes idleGlow{0%,100%{opacity:.75}50%{opacity:1}}
 </style>
 </head>
 <body>
@@ -1222,7 +1233,7 @@ function normProfile(p) {
   if (p.emb.v !== 2) { p.emb.own = {}; p.emb.wear = -1; p.emb.v = 2; }
   if (!p.pet || typeof p.pet !== 'object') p.pet = {};
   var pt = p.pet; if (!pt.own || typeof pt.own !== 'object') pt.own = {}; if (!pt.nm || typeof pt.nm !== 'object') pt.nm = {};
-  if (!pt.dn || typeof pt.dn !== 'object') pt.dn = { k: '' }; pt.dn.r = [0, 1, 2].map(function (i) { return Number((pt.dn.r || {})[i]) || 0; });
+  if (!pt.dn || typeof pt.dn !== 'object') pt.dn = { k: '' }; pt.dn.r = [0,1,2,3,4,5,6,7,8,9].map(function (i) { return Number((pt.dn.r || {})[i]) || 0; });
   pt.tk = Number(pt.tk) || 0; pt.used = Number(pt.used) || 0; if (typeof pt.wear !== 'number') pt.wear = -1;
   Object.keys(p.set).forEach(function (k) { if (p.gear[k] !== 5) delete p.set[k]; });
   return p;
@@ -1274,7 +1285,7 @@ function baseTrainGain(statKey) {
 function tip(k) {
   var s = stats(), d = {
     str: '공격력이에요. 높을수록 몬스터에게 큰 피해를 줘요. (기본 공격 +4 포함, 현재 ' + (s.str + 4) + ')',
-    hp: '버틸 수 있는 양이에요. 0이 되면 패배해요. (현재 ' + s.hp + ')',
+    hp: '버틸 수 있는 양이에요. 0이 되면 패배해요. 물약은 최대 체력의 40%를 회복해요. (현재 ' + s.hp + ')',
     agi: '몬스터의 공격을 피할 확률이에요. 점수 1당 0.2%, 최대 45%예요. (현재 ' + Math.min(45, s.agi * 0.2).toFixed(1) + '%)',
     int: '치명타가 터질 확률이에요. 점수 1당 1.2%, 최대 60%예요. 치명타는 피해가 2배! (현재 ' + Math.min(60, s.int * 1.2).toFixed(1) + '%)'
   }[k];
@@ -1529,7 +1540,7 @@ function dgSt(t) { return t === 'bg' ? bgx() : me.pet; }
 function dgLeft(t) { var d = dayInfo(), o = dgSt(t); if (o.dn.k !== d.key) return DUN.length; var n = 0; for (var i = 0; i < DUN.length; i++) if (!o.dn.r[i]) n++; return n; }
 function dgLabel(t) { var d = dayInfo(), o = dgSt(t), u = t === 'bg' ? '조각 ' + o.pc + '개' : '티켓 ' + o.tk + '장'; if (d.wd < 1 || d.wd > 5) return '주말은 휴식 · ' + u; return '오늘 ' + dgLeft(t) + '회차 남음 · ' + u; }
 var BGN = ['돌벽 탑', '별빛 밤하늘', '반딧불 숲', '용암 동굴', '얼음 성채', '천공의 신전', '은하 차원문'], BG_COST = 20;
-function bgx() { if (!me.bgx || typeof me.bgx !== 'object') me.bgx = {}; var b = me.bgx; if (!b.own || typeof b.own !== 'object') b.own = { 0: 1 }; b.own[0] = 1; if (typeof b.wear !== 'number' || !b.own[b.wear]) b.wear = 0; if (typeof b.pc !== 'number') b.pc = 0; if (!b.dn || typeof b.dn !== 'object' || !Array.isArray(b.dn.r)) b.dn = { k: '', r: [] }; return b; }
+function bgx() { if (!me.bgx || typeof me.bgx !== 'object') me.bgx = {}; var b = me.bgx; if (!b.own || typeof b.own !== 'object') b.own = { 0: 1 }; b.own[0] = 1; if (typeof b.wear !== 'number' || !b.own[b.wear]) b.wear = 0; if (typeof b.pc !== 'number') b.pc = 0; if (!b.dn || typeof b.dn !== 'object') b.dn = { k: '' }; var rr = b.dn.r || {}; b.dn.r = [0,1,2,3,4,5,6,7,8,9].map(function (i) { return Number(rr[i]) || 0; }); return b; }
 function setBg() { try { document.body.dataset.bg = String(bgx().wear); } catch (e) {} }
 function bgGain(why) { var b = bgx(), rest = []; for (var i = 1; i < BGN.length; i++) if (!b.own[i]) rest.push(i); if (!rest.length) { me.shards += 30; save(); return { i: -1, msg: '배경을 모두 모아서 재료 30개로 바뀌었어요!' }; } var i2 = rest[rnd(rest.length)]; b.own[i2] = 1; save(); return { i: i2, msg: '새 배경 「' + BGN[i2] + '」 획득! (' + why + ')' }; }
 function bgScr(note) {
@@ -1695,7 +1706,7 @@ function home(note) {
       '<button type="button" class="sm btn-tr" data-st="' + k + '"' + (isFull || me.shards < tCost ? ' disabled' : '') + '>' + (isFull ? '한도 도달' : '능력치 훈련') + '</button></div>';
   }).join('');
 
-  app.innerHTML = '<div class="top"><h1>정쌤의 탑 정복 원정대</h1><div><span class="chip">' + esc(semLabel(me.grade)) + '</span><span class="chip">' + esc(me.nick) + '</span><span class="chip">최고 도달 <b style="color:var(--em)">' + me.best + '층</b></span><span class="chip">보유 재료 <b style="color:#7db3ff">' + me.shards + '개</b></span><button id="qs">퀘스트' + qBadge() + '</button> <button id="st">세트</button> <button id="eb">휘장</button> <button id="sx">' + (me.sex === 'f' ? '여자' : '남자') + ' ⇄</button> <button id="cs">' + (me.cs === 'p' ? '픽셀' : '일러스트') + ' ⇄</button> <button id="rk">순위</button> <button id="cg">학년 변경</button> <button id="lo">로그아웃</button></div></div>' +
+  app.innerHTML = '<div class="top"><h1>정쌤의 탑 정복 원정대</h1><div><span class="chip">' + esc(semLabel(me.grade)) + '</span><span class="chip">' + esc(me.nick) + '</span><span class="chip">최고 도달 <b style="color:var(--em)">' + me.best + '층</b></span><span class="chip">보유 재료 <b style="color:#7db3ff">' + me.shards + '개</b></span><span class="chip">물약 <b style="color:#6fcf7a">' + me.potions + '개</b></span><button id="qs">퀘스트' + qBadge() + '</button> <button id="st">세트</button> <button id="eb">휘장</button> <button id="bgb">배경</button> <button id="sx">' + (me.sex === 'f' ? '여자' : '남자') + ' ⇄</button> <button id="cs">' + (me.cs === 'p' ? '픽셀' : '일러스트') + ' ⇄</button> <button id="rk">순위</button> <button id="cg">학년 변경</button> <button id="lo">로그아웃</button></div></div>' +
     (note ? '<div class="pn">' + note + '</div>' : '') +
     '<div class="hs"><div class="pn hl" style="margin:0"><h2>장비 · 칸을 눌러 시험 입장 <span class="mu">' + n + ' / 10칸</span></h2><div class="sg">' + slots + '</div></div>' +
     '<div class="hc"><div class="scene"><div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:#3a2f3f"></div><div style="position:absolute;left:0;right:0;bottom:70px;height:6px;background:#4b3f50"></div><div class="tw" style="left:12%"><div class="tg"></div><svg class="torch" width="40" height="80" viewBox="0 0 8 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="7" width="2" height="9" fill="#6b4a2b"/><rect x="2" y="6" width="4" height="2" fill="#4a4a52"/><g class="fl"><rect x="2" y="3" width="4" height="4" fill="#ff7a1a"/><rect x="3" y="1" width="2" height="3" fill="#ffb347"/><rect x="3" y="4" width="2" height="2" fill="#ffe08a"/></g></svg></div><div class="tw" style="right:12%"><div class="tg"></div><svg class="torch" width="40" height="80" viewBox="0 0 8 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="7" width="2" height="9" fill="#6b4a2b"/><rect x="2" y="6" width="4" height="2" fill="#4a4a52"/><g class="fl"><rect x="2" y="3" width="4" height="4" fill="#ff7a1a"/><rect x="3" y="1" width="2" height="3" fill="#ffb347"/><rect x="3" y="4" width="2" height="2" fill="#ffe08a"/></g></svg></div><div style="position:relative;margin-bottom:46px"><div class="nmx" style="text-align:center;color:var(--em);font-size:26px">' + esc(me.nick) + '</div><div style="text-align:center;min-height:56px">' + (me.emb.wear >= 0 ? embSvg(me.emb.wear, 52) : '') + '</div>' + chr(300) + petHome() + '</div><div class="pl"><span>' + floorTitle(me.best) + (me.best ? ' <b style="color:var(--em)">· ' + me.best + '층 돌파자</b>' : '') + '</span></div></div></div>' +
@@ -1711,7 +1722,7 @@ function home(note) {
   document.getElementById('sx').onclick = function () { me.sex = me.sex === 'f' ? 'm' : 'f'; save(); home(); }; document.getElementById('cs').onclick = function () { me.cs = me.cs === 'p' ? 'i' : 'p'; save(); home(); };
   [].forEach.call(document.querySelectorAll('.sl'), function (el, i) { el.onclick = function (e) { if (e.target.closest('button,.tip')) return; exam(i); }; });
   document.getElementById('up').onclick = tower;
-  document.getElementById('dg').onclick = function () { dungeon('pet'); }; document.getElementById('dg2').onclick = function () { dungeon('bg'); };
+  document.getElementById('dg').onclick = function () { dungeon('pet'); }; document.getElementById('bgb').onclick = function () { bgScr(); }; document.getElementById('dg2').onclick = function () { dungeon('bg'); };
   document.getElementById('pt').onclick = function () { petScr(); };
   document.getElementById('pk').onclick = petDraw;
   document.getElementById('ex').onclick = pickPart;
@@ -2026,7 +2037,7 @@ function tower() {
   var dropPotions = 0, dropShards = 0;
   var weak = SL.slice().sort(function (a, b) { return (me.gear[a[0]] == null ? -1 : me.gear[a[0]]) - (me.gear[b[0]] == null ? -1 : me.gear[b[0]]); })[0];
 
-  app.innerHTML = '<div class="top"><h1>' + f + '층 <span class="mu">' + esc(room.title) + ' · 무한</span></h1><div><button id="mute">' + (sndOn() ? '🔊' : '🔇') + '</button> <button id="spd">빨리감기</button> <button id="bk">나가기</button></div></div>' +
+  app.innerHTML = '<div class="top"><h1>' + f + '층 <span class="mu">' + esc(room.title) + ' · 무한</span></h1><div><button id="pot">물약 (<span id="pot-n">' + me.potions + '</span>)</button> <button id="mute">' + (sndOn() ? '🔊' : '🔇') + '</button> <button id="spd">빨리감기</button> <button id="bk">나가기</button></div></div>' +
     '<div class="stage"><div class="tdeco">' + TOWER_BG + '</div>' +
     '<div class="unit" id="u-hero"><div class="hpw"><div class="nmx" style="color:var(--em)">' + esc(me.nick) + '</div><div class="hpt"><div class="hpg" id="hg-hero" style="width:100%"></div><div class="hpf" id="hp-hero" style="width:100%"></div></div><div class="mu" id="hpt-hero" style="font-size:12px">' + hp + ' / ' + maxHp + '</div></div>' + (me.emb.wear >= 0 ? '<div style="text-align:center">' + embSvg(me.emb.wear, 34) + '</div>' : '') + chr(150) + petBt() + '</div>' +
     mobs.map(function (m) {
@@ -2037,6 +2048,13 @@ function tower() {
 
   document.getElementById('bk').onclick = function () { if (btTimer) { clearTimeout(btTimer); btTimer = null; } bgmStop(); home(); };
   document.getElementById('spd').onclick = function () { fast = true; this.disabled = true; };
+  document.getElementById('pot').onclick = function () {
+    if (done || me.potions <= 0 || hp >= maxHp) return;
+    me.potions -= 1; trk('pot');
+    var heal = Math.max(15, Math.round(maxHp * 0.4));
+    hp = Math.min(maxHp, hp + heal); save(); syncHp();
+    log('<span style="color:#6fcf7a">체력 물약 사용! 체력 +' + heal + ' 회복</span>'); pop('u-hero', '+' + heal, 'hl');
+  };
   document.getElementById('mute').onclick = function () { var on = !sndOn(); try { localStorage.setItem('t5snd', on ? '1' : '0'); } catch (e) {} this.textContent = on ? '🔊' : '🔇'; if (on) bgmStart(); else bgmStop(); };
 
   function log(msg) {
@@ -2102,6 +2120,7 @@ function tower() {
     if (hb) hb.style.width = Math.max(0, hp / maxHp * 100) + '%';
     var hg = document.getElementById('hg-hero'); if (hg) hg.style.width = Math.max(0, hp / maxHp * 100) + '%';
     if (ht) ht.textContent = Math.max(0, Math.round(hp)) + ' / ' + maxHp;
+    var pb = document.getElementById('pot'), pn = document.getElementById('pot-n'); if (pn) pn.textContent = me.potions; if (pb) pb.disabled = done || me.potions <= 0 || hp >= maxHp;
     mobs.forEach(function (m) {
       var mb = document.getElementById('hp-mob-' + m.id), mt = document.getElementById('hpt-mob-' + m.id), mu = document.getElementById('u-mob-' + m.id);
       if (mb) mb.style.width = Math.max(0, m.h / m.max * 100) + '%';
@@ -2113,6 +2132,8 @@ function tower() {
   function onMobKilled(m) {
     if (m.tier === 'boss' && f <= 300 && f % 10 === 0) { var ek = f / 10 - 1; if (!me.emb.own[ek]) { me.emb.own[ek] = 1; if (me.emb.wear < ek) me.emb.wear = ek; save(); log('<span style="color:#ffd54a">★ 휘장 획득: ' + esc(EMBN[ek]) + '</span>'); } }
     trk('kill'); if (m.tier !== 'normal') trk('eb'); if (m.tier === 'boss') trk('boss'); if (m.tier === 'elite') trk('elite');
+    var pc = (m.tier === 'boss') ? 1 : (m.tier === 'elite' ? 0.4 : 0.15);
+    if (Math.random() < pc) { me.potions = (me.potions || 0) + 1; dropPotions++; save(); log('<span style="color:#6fcf7a">★ ' + esc(m.n) + ' 드롭: 체력 물약 +1개!</span>'); pop('u-mob-' + m.id, '물약 +1', 'hl'); syncHp(); }
     var chance = (m.tier === 'boss') ? 1 : (m.tier === 'elite' ? 0.65 : 0.35);
     if (Math.random() < chance * fx.dm) {
       {
@@ -2134,7 +2155,7 @@ function tower() {
     if (win && Math.random() < 0.0001) { var bgg = bgGain(f + '층 탑 도전'); if (bgg.i >= 0) log('<b style="color:#ff9af0">🖼️ 초희귀! ' + esc(bgg.msg) + '</b>'); }
     var h2 = document.querySelector('#bpanel h2');
     if (h2) h2.textContent = win ? '승리! ' + f + '층 돌파' : '패배… 몹이 너무 강해요';
-    var lootTxt = dropShards ? ' · 획득: 재료 ' + dropShards + '개' : '';
+    var lootTxt = (dropPotions || dropShards) ? ' · 획득: ' + (dropPotions ? '물약 ' + dropPotions + '개 ' : '') + (dropShards ? '재료 ' + dropShards + '개' : '') : '';
     log(win ? '<b style="color:#6fcf7a">' + f + '층 클리어!' + (isNew ? ' (최고 기록 갱신!)' : '') + lootTxt + '</b>' : '<b style="color:#e5523c">전투 패배…' + lootTxt + '</b>');
     var bend = document.getElementById('bend');
     if (bend) {
