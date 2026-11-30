@@ -269,7 +269,7 @@ body[data-bg="9"] .scene,body[data-bg="9"] .stage,.bgsw[data-b="9"]{background:u
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAsCeIVkYlIRJEeOBHZdQmhjz2tjJdr2dc",
   authDomain: "tower-2f4cc.firebaseapp.com",
@@ -1861,13 +1861,14 @@ function home(note) {
     (note ? '<div class="pn">' + note + '</div>' : '') +
     '<div class="hs"><div class="pn hl" style="margin:0"><h2>장비 · 칸을 눌러 시험 입장 <span class="mu">' + n + ' / 10칸</span></h2><div class="sg">' + slots + '</div></div>' +
     '<div class="hc"><div class="scene"><div style="position:absolute;left:0;right:0;bottom:0;height:70px;background:#3a2f3f"></div><div style="position:absolute;left:0;right:0;bottom:70px;height:6px;background:#4b3f50"></div><div class="tw" style="left:12%"><div class="tg"></div><svg class="torch" width="40" height="80" viewBox="0 0 8 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="7" width="2" height="9" fill="#6b4a2b"/><rect x="2" y="6" width="4" height="2" fill="#4a4a52"/><g class="fl"><rect x="2" y="3" width="4" height="4" fill="#ff7a1a"/><rect x="3" y="1" width="2" height="3" fill="#ffb347"/><rect x="3" y="4" width="2" height="2" fill="#ffe08a"/></g></svg></div><div class="tw" style="right:12%"><div class="tg"></div><svg class="torch" width="40" height="80" viewBox="0 0 8 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="7" width="2" height="9" fill="#6b4a2b"/><rect x="2" y="6" width="4" height="2" fill="#4a4a52"/><g class="fl"><rect x="2" y="3" width="4" height="4" fill="#ff7a1a"/><rect x="3" y="1" width="2" height="3" fill="#ffb347"/><rect x="3" y="4" width="2" height="2" fill="#ffe08a"/></g></svg></div><div style="position:relative;margin-bottom:46px"><div class="nmx" style="text-align:center;color:var(--em);font-size:26px">' + esc(me.nick) + '</div><div style="text-align:center;min-height:56px">' + (me.emb.wear >= 0 ? embSvg(me.emb.wear, 52) : '') + '</div>' + chr(300) + petHome() + '</div><div class="pl"><span>' + floorTitle(me.best) + (me.best ? ' <b style="color:var(--em)">· ' + me.best + '층 돌파자</b>' : '') + '</span></div></div></div>' +
-    '<div class="hr"><div class="pn"><h2>능력치 &amp; 기본 훈련</h2><div class="mu" style="margin-bottom:4px">보유 재료: <b style="color:#7db3ff">' + me.shards + '개</b> · 능력치 상한: ' + mx + '</div>' + bars + '</div><div class="pn mu">희귀 이상 보장까지 <b style="color:var(--em)">' + (10 - me.pity[0]) + '상자</b> · 층수 제한 없음</div>' + petPanel() + '</div></div>' +
+    '<div class="hr"><div class="pn"><h2>능력치 &amp; 기본 훈련</h2><div class="mu" style="margin-bottom:4px">보유 재료: <b style="color:#7db3ff">' + me.shards + '개</b> · 능력치 상한: ' + mx + '</div>' + bars + '</div><div class="pn mu">희귀 이상 보장까지 <b style="color:var(--em)">' + (10 - me.pity[0]) + '상자</b> · 층수 제한 없음</div>' + petPanel() + pvpWidgetHtml() + '</div></div>' +
     '<div class="btns"><button class="go" id="ex">시험장 입장 <span style="font-size:15px">부위 선택 → 문제 풀고 상자 받기</span></button><button id="dg" style="border-color:#7db3ff">일일 던전 <span style="font-size:15px">' + dgLabel('pet') + '</span></button><button id="dg2" style="border-color:#c78cff">배경 던전 <span style="font-size:15px">' + dgLabel('bg') + '</span></button><button id="up" style="border-color:var(--em)">' + (me.best >= MAX_FLOOR ? '👑 1000층 정복 완료!' : '탑 도전 · ' + (me.best + 1) + '층') + '</button></div></div>';
 
   [].forEach.call(document.querySelectorAll('.ddb'), function (b) { b.onclick = function (e) { e.stopPropagation(); var d = b.parentNode, was = d.classList.contains('open'); [].forEach.call(document.querySelectorAll('.dd.open'), function (x) { x.classList.remove('open'); }); if (!was) d.classList.add('open'); }; });
   if (!window._ddInit) { window._ddInit = 1; document.addEventListener('click', function () { [].forEach.call(document.querySelectorAll('.dd.open'), function (x) { x.classList.remove('open'); }); }); }
   document.getElementById('lo').onclick = async function () { try { await signOut(auth); } catch (e) { console.warn('로그아웃 실패:', e); } currentUid = null; currentNick=null; selectedGrade=null; me = null; login(); };
   document.getElementById('rk').onclick = rank;
+  pvpBind();
   document.getElementById('cg').onclick = async function () { if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer=null; } if (currentUid && me) { const profile=JSON.parse(JSON.stringify(me)); delete profile.pin; await set(ref(db,'users/'+currentUid+'/profiles/g'+selectedGrade),profile); if(selectedGrade===5) await set(ref(db,'users/'+currentUid+'/profile'),profile); } me=null; gradeSelect('다른 학년·학기를 선택하세요.'); };
   document.getElementById('qs').onclick = function () { quests('d'); };
   document.getElementById('st').onclick = setScr;
@@ -2585,6 +2586,189 @@ function tower() {
   btTimer = setTimeout(tick, 300);
 }
 
+/* =========================================================================
+   ⚔️ 결투장 (PVP) — 랜덤 매칭 · 1:1 선택 매치 · PVP 랭킹 (자동 전투 로그)
+   DB: pvp/{uid} = { nick, pts, w, l, snap:{...}, power, best, day:{k,n,vs:{uid:1}}, updatedAt }
+   ========================================================================= */
+var PVP_START = 1000, PVP_FLOOR = 800, PVP_DAILY = 10, PVP_MAXTURN = 20;
+function pvpSnap() {
+  var s = stats(), f = setFx(), w = me.pet && me.pet.wear, o = w >= 0 && me.pet.own[w];
+  return { str: Math.round(s.str), hp: Math.round(s.hp), agi: Math.round(s.agi), int: Math.round(s.int),
+    dg: +f.dg || 0, ca: +f.ca || 0, red: +f.red || 0, dm: +f.dm || 1,
+    pet: o ? { name: petName(w), eff: PN[w] + ' · ' + PEF[w] + ' 보너스', r: o.r } : null };
+}
+function pvpPower(sn) { return Math.round(sn.str + sn.agi + sn.int + sn.hp / 5); }
+var _pvpPubT = null;
+function pvpPublish() {
+  if (!me || !currentUid) return;
+  clearTimeout(_pvpPubT);
+  _pvpPubT = setTimeout(async function () {
+    try {
+      var sn = pvpSnap();
+      await update(ref(db, 'pvp/' + currentUid), { nick: me.nick, snap: sn, power: pvpPower(sn), best: Number(me.best) || 0, sem: semLabel(me.grade), updatedAt: Date.now() });
+    } catch (e) { console.warn('PVP 정보 등록 실패:', e); }
+  }, 600);
+}
+async function pvpGetMine() {
+  var snap = await get(ref(db, 'pvp/' + currentUid)), v = snap.exists() ? snap.val() : {};
+  var k = dayInfo().key, day = v.day && v.day.k === k ? v.day : { k: k, n: 0, vs: {} };
+  if (!day.vs) day.vs = {};
+  return { pts: typeof v.pts === 'number' ? v.pts : PVP_START, w: Number(v.w) || 0, l: Number(v.l) || 0, day: day, raw: v };
+}
+async function pvpGetAll() {
+  var snap = await get(ref(db, 'pvp')), d = snap.exists() ? snap.val() : {};
+  return Object.keys(d).filter(function (u) { return d[u] && d[u].snap; }).map(function (u) {
+    var x = d[u]; return { uid: u, nick: x.nick || '학생', pts: typeof x.pts === 'number' ? x.pts : PVP_START, w: Number(x.w) || 0, l: Number(x.l) || 0, power: Number(x.power) || pvpPower(x.snap), best: Number(x.best) || 0, snap: x.snap };
+  });
+}
+function pvpSort(a, b) { return b.pts - a.pts || b.w - a.w || a.l - b.l; }
+async function pvpWidget() {
+  var el = document.getElementById('pvpw'); if (!el) return;
+  try {
+    var m = await pvpGetMine(), all = await pvpGetAll();
+    if (!all.some(function (x) { return x.uid === currentUid; })) all.push({ uid: currentUid, pts: m.pts, w: m.w, l: m.l });
+    all.sort(pvpSort); var rk = all.findIndex(function (x) { return x.uid === currentUid; }) + 1;
+    el = document.getElementById('pvpw'); if (!el) return;
+    el.querySelector('.pvs').innerHTML = 'PVP <b style="color:var(--em)">' + m.pts + 'P</b> · 순위 <b>' + (rk ? rk + '위' : '-') + '</b> · 전적 ' + m.w + '승 ' + m.l + '패<br>오늘 남은 횟수 <b>' + Math.max(0, PVP_DAILY - m.day.n) + '/' + PVP_DAILY + '</b>';
+  } catch (e) { var e2 = document.getElementById('pvpw'); if (e2) e2.querySelector('.pvs').textContent = '불러오지 못했어요 (Firebase 규칙 확인)'; }
+}
+function pvpWidgetHtml() {
+  return '<div class="pn" id="pvpw" style="text-align:center"><h2>⚔️ 결투장 (PVP)</h2><div class="mu pvs" style="margin-bottom:8px">불러오는 중…</div>' +
+    '<div style="display:flex;gap:6px"><button type="button" id="pvr" style="flex:1;padding:8px 4px">🎲 랜덤 매칭</button><button type="button" id="pvc" style="flex:1;padding:8px 4px">🎯 1:1 선택</button></div>' +
+    '<button type="button" id="pvk" style="width:100%;margin-top:6px;padding:8px">🏆 PVP 랭킹 보기</button></div>';
+}
+function pvpBind() {
+  var a = document.getElementById('pvr'); if (!a) return;
+  a.onclick = pvpRandom; document.getElementById('pvc').onclick = function () { pvpPick(); }; document.getElementById('pvk').onclick = function () { pvpRank(); };
+  pvpWidget(); pvpPublish();
+}
+function pvpHead(t, sub) { return '<div class="top"><h1>' + t + ' <span class="mu">' + (sub || '') + '</span></h1><div><button id="pvb">돌아가기</button></div></div>'; }
+async function pvpRank() {
+  app.innerHTML = pvpHead('🏆 PVP 랭킹', '') + '<div class="pn"><p class="mu">불러오는 중…</p></div>';
+  document.getElementById('pvb').onclick = function () { home(); };
+  var all, m;
+  try { all = await pvpGetAll(); m = await pvpGetMine(); } catch (e) { app.querySelector('.pn').innerHTML = '<p class="mu">불러오지 못했어요. Firebase 규칙에 pvp 읽기 권한이 있는지 확인해 주세요.</p>'; return; }
+  all.sort(pvpSort);
+  var left = Math.max(0, PVP_DAILY - m.day.n);
+  var rows = all.slice(0, 50).map(function (r, i) {
+    var mine = r.uid === currentUid;
+    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)' + (mine ? ';color:var(--em)' : '') + '"><span style="width:44px">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '위') + '</span><span style="flex:1;min-width:0">' + esc(r.nick) + '<br><span class="mu" style="font-size:.8em">' + esc(floorTitle(r.best)) + (r.best ? ' · ' + r.best + '층' : '') + '</span></span><span style="text-align:right"><b>' + r.pts + 'P</b><br><span class="mu" style="font-size:.8em">' + r.w + '승 ' + r.l + '패</span></span>' + (mine ? '<span style="width:64px"></span>' : '<button class="sm pvch" data-u="' + esc(r.uid) + '" style="min-height:36px;padding:4px 10px"' + (left < 1 ? ' disabled' : '') + '>도전</button>') + '</div>';
+  }).join('');
+  app.innerHTML = pvpHead('🏆 PVP 랭킹', '내 ' + m.pts + 'P · 오늘 남은 ' + left + '/' + PVP_DAILY) + '<div class="pn">' + (rows || '<p class="mu">아직 등록된 결투자가 없어요. 홈 화면에 한 번씩 들어오면 자동 등록돼요.</p>') + '</div>';
+  document.getElementById('pvb').onclick = function () { home(); };
+  [].forEach.call(document.querySelectorAll('.pvch'), function (b) { b.onclick = function () { pvpFight(b.dataset.u, 'pick'); }; });
+}
+async function pvpPick(q) {
+  app.innerHTML = pvpHead('🎯 1:1 선택 매치', '') + '<div class="pn"><p class="mu">불러오는 중…</p></div>';
+  document.getElementById('pvb').onclick = function () { home(); };
+  var all, m;
+  try { all = await pvpGetAll(); m = await pvpGetMine(); } catch (e) { app.querySelector('.pn').innerHTML = '<p class="mu">불러오지 못했어요. Firebase 규칙을 확인해 주세요.</p>'; return; }
+  all = all.filter(function (x) { return x.uid !== currentUid; }).sort(pvpSort);
+  var left = Math.max(0, PVP_DAILY - m.day.n);
+  function draw(f) {
+    var list = all.filter(function (x) { return !f || x.nick.toLowerCase().indexOf(f.toLowerCase()) >= 0; });
+    document.getElementById('pvl').innerHTML = list.map(function (r) {
+      var done = !!m.day.vs[r.uid];
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)"><span style="flex:1;min-width:0">' + esc(r.nick) + '<br><span class="mu" style="font-size:.8em">전투력 ' + r.power + ' · ' + r.pts + 'P · ' + r.w + '승 ' + r.l + '패' + (done ? ' · 오늘 보상 받음(친선)' : '') + '</span></span><button class="sm pvch" data-u="' + esc(r.uid) + '" style="min-height:36px;padding:4px 10px"' + (left < 1 ? ' disabled' : '') + '>도전</button></div>';
+    }).join('') || '<p class="mu">상대가 없어요.</p>';
+    [].forEach.call(document.querySelectorAll('.pvch'), function (b) { b.onclick = function () { pvpFight(b.dataset.u, 'pick'); }; });
+  }
+  app.innerHTML = pvpHead('🎯 1:1 선택 매치', '오늘 남은 ' + left + '/' + PVP_DAILY) + '<div class="pn"><input id="pvq" placeholder="닉네임 검색" autocomplete="off"><p class="mu">같은 상대는 하루 1회만 포인트를 받아요. 이후는 친선 대결(포인트 변화 없음)이에요.</p><div id="pvl"></div></div>';
+  document.getElementById('pvb').onclick = function () { home(); };
+  document.getElementById('pvq').oninput = function () { draw(this.value.trim()); };
+  draw('');
+}
+async function pvpRandom() {
+  var b = document.getElementById('pvr'); if (b) b.disabled = true;
+  try {
+    var all = await pvpGetAll(), m = await pvpGetMine();
+    if (m.day.n >= PVP_DAILY) { alert('오늘 결투 횟수를 모두 사용했어요. 내일 다시 도전하세요!'); if (b) b.disabled = false; return; }
+    var mp = Math.max(1, pvpPower(pvpSnap()));
+    var c = all.filter(function (x) { return x.uid !== currentUid; });
+    if (!c.length) { alert('아직 대결할 상대가 없어요. 친구들이 접속하면 자동 등록돼요.'); if (b) b.disabled = false; return; }
+    var fresh = c.filter(function (x) { return !m.day.vs[x.uid]; }); if (fresh.length) c = fresh;
+    c.sort(function (x, y) { return Math.abs(Math.log(Math.max(1, x.power) / mp)) - Math.abs(Math.log(Math.max(1, y.power) / mp)); });
+    var pk = c[rnd(Math.min(5, c.length))];
+    pvpFight(pk.uid, 'random');
+  } catch (e) { console.warn(e); alert('매칭에 실패했어요. 인터넷 연결과 Firebase 규칙을 확인해 주세요.'); if (b) b.disabled = false; }
+}
+function pvpBuild(sn, nick) {
+  return { nick: nick, maxHp: 500 + sn.hp * 12, hp: 500 + sn.hp * 12, atk: sn.str * 2.5, agi: sn.agi, int: sn.int, mag: sn.int * 3.2,
+    crit: Math.min(.4, sn.agi * .0008) + (sn.ca || 0), dodge: Math.min(.2, sn.agi * .0004) + (sn.dg || 0), skill: Math.min(.45, .15 + sn.int * .0006), red: Math.min(.5, sn.red || 0), dm: sn.dm || 1, pet: sn.pet };
+}
+function pvpSim(A, B) {
+  var ev = [], T = PVP_MAXTURN;
+  function fmt(n) { return Math.round(n).toLocaleString(); }
+  ev.push({ h: '⚔️ <b>' + esc(A.nick) + '</b> vs <b>' + esc(B.nick) + '</b> 결투 시작!', a: A.hp, b: B.hp });
+  [A, B].forEach(function (u) { if (u.pet) ev.push({ h: '🐾 ' + esc(u.nick) + '의 펫 <b>' + esc(u.pet.name) + '</b>이(가) 함께 싸웁니다! (' + esc(u.pet.eff) + ')', a: A.hp, b: B.hp }); });
+  for (var t = 1; t <= T && A.hp > 0 && B.hp > 0; t++) {
+    var first = A.agi > B.agi ? A : B.agi > A.agi ? B : (Math.random() < .5 ? A : B), second = first === A ? B : A;
+    ev.push({ h: '<span class="mu">[' + t + '턴]</span> 민첩이 높은 <b>' + esc(first.nick) + '</b>이(가) 선공!', a: A.hp, b: B.hp });
+    [[first, second], [second, first]].forEach(function (p) {
+      var at = p[0], df = p[1]; if (at.hp <= 0 || df.hp <= 0) return;
+      if (Math.random() < df.dodge) { ev.push({ h: '[' + t + '턴] ' + esc(at.nick) + '의 공격을 <b>' + esc(df.nick) + '</b>이(가) 날렵하게 회피했습니다!', a: A.hp, b: B.hp, sfx: 'miss' }); return; }
+      var isSk = Math.random() < at.skill, base = at.atk + (isSk ? at.mag : 0), cr = Math.random() < at.crit;
+      var d = Math.max(1, Math.round(base * (.9 + Math.random() * .2) * (cr ? 1.5 : 1) * at.dm * (1 - df.red)));
+      df.hp = Math.max(0, df.hp - d);
+      ev.push({ h: '[' + t + '턴] <b>' + esc(at.nick) + '</b>' + (isSk ? ' ✨ 지능 스킬 발동!' : '의 공격!') + (cr ? ' 💥 치명타!' : '') + ' ' + fmt(d) + '의 ' + (isSk ? '마법 ' : '') + '피해! <span class="mu">(' + esc(df.nick) + ' 남은 HP: ' + fmt(df.hp) + ')</span>', a: A.hp, b: B.hp, sfx: cr ? 'bighit' : 'hit', hit: df === A ? 'a' : 'b' });
+    });
+  }
+  var ra = A.hp / A.maxHp, rb = B.hp / B.maxHp, win = A.hp <= 0 ? 'b' : B.hp <= 0 ? 'a' : ra > rb ? 'a' : rb > ra ? 'b' : 'd';
+  if (A.hp > 0 && B.hp > 0) ev.push({ h: '⏱️ ' + T + '턴 종료! 남은 HP 비율로 판정합니다. (' + Math.round(ra * 100) + '% : ' + Math.round(rb * 100) + '%)', a: A.hp, b: B.hp });
+  return { ev: ev, win: win };
+}
+async function pvpFight(oppUid, mode) {
+  app.innerHTML = pvpHead('⚔️ 결투 준비 중…', '') + '<div class="pn"><p class="mu">상대 정보를 불러오는 중…</p></div>';
+  document.getElementById('pvb').onclick = function () { home(); };
+  var m, opp;
+  try {
+    m = await pvpGetMine();
+    var os = await get(ref(db, 'pvp/' + oppUid)); opp = os.exists() ? os.val() : null;
+  } catch (e) { alert('불러오지 못했어요.'); home(); return; }
+  if (!opp || !opp.snap) { alert('상대 정보를 찾을 수 없어요.'); home(); return; }
+  if (m.day.n >= PVP_DAILY) { alert('오늘 결투 횟수를 모두 사용했어요.'); home(); return; }
+  var mySn = pvpSnap(), myP = pvpPower(mySn), opP = Number(opp.power) || pvpPower(opp.snap);
+  var A = pvpBuild(mySn, me.nick), B = pvpBuild(opp.snap, opp.nick || '상대');
+  var sim = pvpSim(A, B), rewarded = !m.day.vs[oppUid];
+  var delta = 0, note = '';
+  if (sim.win === 'a') {
+    if (rewarded) { delta = (mode === 'random' ? 20 : 15) + (opP > myP ? 5 : 0); note = '+' + delta + 'P' + (opP > myP ? ' (언더독 보너스 +5)' : ''); } else note = '친선 대결 (같은 상대 보상은 하루 1회)';
+  } else if (sim.win === 'b') {
+    if (rewarded) { var ls = mode === 'random' ? 10 : 5; delta = -Math.min(ls, Math.max(0, m.pts - PVP_FLOOR)); note = delta ? delta + 'P' : '패배 (최소 ' + PVP_FLOOR + 'P 유지)'; } else note = '친선 대결 (포인트 변화 없음)';
+  } else note = '무승부 (포인트 변화 없음)';
+  /* 결과를 먼저 저장 → 중간에 나가도 기록은 남음 */
+  var np = m.pts + delta, nw = m.w + (sim.win === 'a' ? 1 : 0), nl = m.l + (sim.win === 'b' ? 1 : 0);
+  if (rewarded && sim.win !== 'd') m.day.vs[oppUid] = 1;
+  m.day.n += 1;
+  try { await update(ref(db, 'pvp/' + currentUid), { nick: me.nick, pts: np, w: nw, l: nl, day: m.day, snap: mySn, power: myP, best: Number(me.best) || 0, updatedAt: Date.now() }); }
+  catch (e) { alert('결과 저장에 실패했어요. Firebase 규칙(pvp)을 확인해 주세요.'); home(); return; }
+  app.innerHTML = pvpHead('⚔️ 결투 — ' + (mode === 'random' ? '랜덤 매칭' : '1:1 선택 매치'), '') + '<div class="pn"><div class="stage" style="min-height:150px;align-items:center">' +
+    [['a', A, '🛡️'], ['b', B, '🗡️']].map(function (x) { return '<div class="unit" id="pu-' + x[0] + '"><div style="font-size:54px">' + x[2] + '</div><div class="nmx" style="color:' + (x[0] === 'a' ? 'var(--em)' : '#7db3ff') + '">' + esc(x[1].nick) + '</div><div class="hpw"><div class="hpt"><div class="hpf' + (x[0] === 'b' ? ' mob' : '') + '" id="ph-' + x[0] + '" style="width:100%"></div></div></div><div class="mu" id="pt-' + x[0] + '">' + Math.round(x[1].maxHp).toLocaleString() + ' / ' + Math.round(x[1].maxHp).toLocaleString() + '</div></div>'; }).join('<div style="font-size:34px">⚔️</div>') +
+    '</div><div class="blog" id="plog" style="height:220px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="psk" style="flex:1">⏩ 결과 바로 보기</button></div><div id="pres"></div></div>';
+  document.getElementById('pvb').onclick = function () { clearInterval(window._pvT); home(); };
+  var i = 0, log = document.getElementById('plog');
+  function bars(e) {
+    ['a', 'b'].forEach(function (k) { var u = k === 'a' ? A : B, v = e[k]; document.getElementById('ph-' + k).style.width = Math.max(0, v / u.maxHp * 100) + '%'; document.getElementById('pt-' + k).textContent = Math.round(v).toLocaleString() + ' / ' + Math.round(u.maxHp).toLocaleString(); });
+  }
+  function step(quiet) {
+    var e = sim.ev[i++]; if (!e) return false;
+    var d = document.createElement('div'); d.innerHTML = e.h; log.appendChild(d); log.scrollTop = log.scrollHeight; bars(e);
+    if (!quiet) { try { if (e.sfx === 'miss') sfx('miss'); else if (e.sfx) { sfx('hit', e.sfx === 'bighit', 0); } } catch (x) {} if (e.hit) { var u = document.getElementById('pu-' + e.hit); u.classList.remove('hit'); void u.offsetWidth; u.classList.add('hit'); } }
+    return true;
+  }
+  function finish() {
+    clearInterval(window._pvT); document.getElementById('psk').style.display = 'none';
+    var last = sim.ev[sim.ev.length - 1]; bars({ a: A.hp, b: B.hp });
+    var r = sim.win === 'a' ? '🏆 승리!' : sim.win === 'b' ? '💧 패배…' : '🤝 무승부';
+    try { if (sim.win === 'a') sfx('win'); } catch (x) {}
+    document.getElementById('pres').innerHTML = '<div style="text-align:center;margin-top:10px"><div style="font-size:30px;color:' + (sim.win === 'a' ? 'var(--em)' : 'var(--mu)') + '">' + r + '</div><div>' + esc(note) + '</div><div class="mu">현재 ' + np + 'P · ' + nw + '승 ' + nl + '패 · 오늘 남은 ' + Math.max(0, PVP_DAILY - m.day.n) + '/' + PVP_DAILY + '</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="pr1" style="flex:1">🏆 랭킹</button><button id="pr2" style="flex:1">🏠 홈으로</button></div></div>';
+    document.getElementById('pr1').onclick = pvpRank; document.getElementById('pr2').onclick = function () { home(); };
+  }
+  step(); clearInterval(window._pvT);
+  window._pvT = setInterval(function () { if (!step()) finish(); }, 650);
+  document.getElementById('psk').onclick = function () { clearInterval(window._pvT); while (step(true)); finish(); };
+}
+
 async function rank() {
   if (btTimer) { clearTimeout(btTimer); btTimer = null; }
   var rows = [], sh = false; var both = await Promise.all([fetchSharedRanks(), fetchTotalRanks()]); var shared = both[0], total = both[1];
@@ -2659,7 +2843,7 @@ async function masterOpen() {
     box.querySelectorAll('.master-reset').forEach(btn=>btn.onclick=async()=>{
       const uid=btn.dataset.uid, nick=btn.dataset.nick;
       if(!confirm('정말 '+nick+' 학생의 모든 학년·학기 캐릭터와 순위 데이터를 모두 초기화할까요? 로그인 계정과 닉네임은 유지됩니다.')) return;
-      try { await Promise.all([remove(ref(db,'users/'+uid+'/profile')),remove(ref(db,'users/'+uid+'/profiles')),remove(ref(db,'ranks/g2/'+uid)),remove(ref(db,'ranks/g5/'+uid))].concat(SEMS.map(function(sm){return remove(ref(db,'ranks/g'+sm[0]+'/'+uid));}))); alert(nick+' 캐릭터 데이터 초기화 완료'); }
+      try { await Promise.all([remove(ref(db,'users/'+uid+'/profile')),remove(ref(db,'users/'+uid+'/profiles')),remove(ref(db,'ranks/g2/'+uid)),remove(ref(db,'ranks/g5/'+uid)),remove(ref(db,'pvp/'+uid))].concat(SEMS.map(function(sm){return remove(ref(db,'ranks/g'+sm[0]+'/'+uid));}))); alert(nick+' 캐릭터 데이터 초기화 완료'); }
       catch(e){console.error(e);alert('초기화 실패: Firebase 규칙을 확인해 주세요. '+(e.message||''));}
     });
     box.querySelectorAll('.master-password').forEach(btn=>btn.onclick=async()=>{
